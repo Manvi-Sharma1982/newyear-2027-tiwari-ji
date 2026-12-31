@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027, Tiwari ji ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Lora:ital,wght@0,400..600;1,400&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Persistent cosmic starfield + fireworks canvas -->
+  <canvas id="cosmic-canvas" aria-hidden="true"></canvas>
+  <!-- Scene 5 stardust particle formation canvas -->
+  <canvas id="finale-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Top Navigation & Sound Controls -->
+  <header class="top-hud">
+    <button id="hud-home-btn" class="hud-pill" type="button" title="Restart journey">
+      <span class="spark-dot" aria-hidden="true"></span>
+      <span>2027</span>
+    </button>
+
+    <nav class="step-dots" aria-label="Celebration stages">
+      <button class="step-dot active" data-scene="1" type="button" title="The Journey" aria-label="Stage 1: The Journey"></button>
+      <button class="step-dot" data-scene="2" type="button" title="Welcome 2027" aria-label="Stage 2: Welcome 2027"></button>
+      <button class="step-dot" data-scene="3" type="button" title="Golden Memories" aria-label="Stage 3: Golden Memories"></button>
+      <button class="step-dot" data-scene="4" type="button" title="A Letter for You" aria-label="Stage 4: A Letter for You"></button>
+      <button class="step-dot" data-scene="5" type="button" title="Final Blessing" aria-label="Stage 5: Final Blessing"></button>
+    </nav>
+
+    <button id="sound-toggle" class="hud-pill sound-off" type="button" aria-pressed="false" title="Toggle festive chimes">
+      <span id="sound-icon" aria-hidden="true">🔇</span>
+      <span id="sound-label">Sound</span>
+    </button>
+  </header>
+
+  <main class="stage-container">
+    <!-- SCENE 1: Winding Purple Path to 2027 -->
+    <section id="scene-1" class="scene active" aria-label="Journey into 2027">
+      <p class="script-title scene1-title">Stepping into 2027 together...</p>
+
+      <div class="road-stage">
+        <svg id="road-svg" viewBox="0 0 400 680" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Two friends walking along a glowing path toward the 2027 portal">
+          <defs>
+            <radialGradient id="portal-aura" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+              <stop offset="30%" stop-color="#c4b5fd" stop-opacity="0.58" />
+              <stop offset="65%" stop-color="#7c3aed" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#4c1d95" stop-opacity="0" />
+            </radialGradient>
+
+            <linearGradient id="portal-core" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+              <stop offset="55%" stop-color="#ede9fe" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.18" />
+            </linearGradient>
+
+            <linearGradient id="road-fill" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#6d28d9" />
+              <stop offset="55%" stop-color="#8b5cf6" />
+              <stop offset="100%" stop-color="#a78bfa" />
+            </linearGradient>
+
+            <filter id="neon-glow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <filter id="soft-glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="12" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Portal Ambient Halo -->
+          <circle cx="200" cy="118" r="126" fill="url(#portal-aura)" />
+
+          <!-- Year 2027 Glowing Crest -->
+          <text x="200" y="66" text-anchor="middle" class="svg-year-label" filter="url(#neon-glow)">2027</text>
+
+          <!-- Arched Neon Doorway -->
+          <path
+            d="M 160 162 L 160 116 A 40 40 0 0 1 240 116 L 240 162 Z"
+            fill="url(#portal-core)"
+          />
+          <path
+            id="portal-arch"
+            d="M 160 162 L 160 116 A 40 40 0 0 1 240 116 L 240 162"
+            fill="none"
+            stroke="#ffffff"
+            stroke-width="4"
+            stroke-linecap="round"
+            filter="url(#neon-glow)"
+          />
+
+          <!-- Road Outer Neon Border + Inner Purple Ribbon (populated precisely in JS from centerline) -->
+          <path id="road-border" d="" fill="#ffffff" opacity="0.95" filter="url(#neon-glow)" />
+          <path id="road-ribbon" d="" fill="url(#road-fill)" />
+
+          <!-- Road Centerline (also used as exact motion path for avatars) -->
+          <path
+            id="road-centerline"
+            d="M 220 680 C 305 610, 295 550, 205 495 C 105 435, 108 375, 200 322 C 285 275, 200 220, 200 162"
+            fill="none"
+            stroke="#f5f3ff"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-dasharray="11 13"
+            opacity="0.88"
+          />
+
+          <!-- Two Friends Walking Up Together -->
+          <g id="avatars-group" transform="translate(225, 650)">
+            <!-- Left Buddy: Me -->
+            <g id="avatar-me" transform="translate(-20, 0)">
+              <ellipse cx="0" cy="22" rx="13" ry="4.5" fill="rgba(12, 5, 32, 0.45)" />
+              <g class="buddy-body">
+                <!-- Tag Pill -->
+                <rect x="-17" y="-43" width="34" height="17" rx="8.5" fill="#4f46e5" stroke="#c7d2fe" stroke-width="1.2" />
+                <text x="0" y="-31.5" text-anchor="middle" class="avatar-tag-text">Me</text>
+                <!-- Capsule Character -->
+                <rect x="-12" y="-20" width="24" height="39" rx="12" fill="#818cf8" stroke="#e0e7ff" stroke-width="1.6" />
+                <!-- Cheerful Face -->
+                <circle cx="-4" cy="-6" r="1.8" fill="#1e1b4b" />
+                <circle cx="4" cy="-6" r="1.8" fill="#1e1b4b" />
+                <path d="M -3.5 -1 Q 0 2.5 3.5 -1" fill="none" stroke="#1e1b4b" stroke-width="1.5" stroke-linecap="round" />
+                <!-- Friendly waving arm -->
+                <path d="M -12 -2 Q -20 -9 -18 -15" fill="none" stroke="#c7d2fe" stroke-width="3.2" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <!-- Right Buddy: Tiwari ji -->
+            <g id="avatar-tiwari" transform="translate(20, 0)">
+              <ellipse cx="0" cy="22" rx="13" ry="4.5" fill="rgba(12, 5, 32, 0.45)" />
+              <g class="buddy-body">
+                <!-- Tag Pill -->
+                <rect x="-30" y="-43" width="60" height="17" rx="8.5" fill="#7c3aed" stroke="#fde68a" stroke-width="1.2" />
+                <text x="0" y="-31.5" text-anchor="middle" class="avatar-tag-text">Tiwari ji</text>
+                <!-- Capsule Character -->
+                <rect x="-12" y="-20" width="24" height="39" rx="12" fill="#f8fafc" stroke="#fde68a" stroke-width="1.8" />
+                <!-- Scarf / Accent -->
+                <path d="M -10 -1 Q 0 4 10 -1" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" />
+                <!-- Cheerful Face -->
+                <circle cx="-4" cy="-8" r="1.8" fill="#1e1b4b" />
+                <circle cx="4" cy="-8" r="1.8" fill="#1e1b4b" />
+                <path d="M -3.5 -3.5 Q 0 0 3.5 -3.5" fill="none" stroke="#1e1b4b" stroke-width="1.5" stroke-linecap="round" />
+                <!-- Friendly arm -->
+                <path d="M 12 -2 Q 20 -8 18 -15" fill="none" stroke="#fde68a" stroke-width="3.2" stroke-linecap="round" />
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="scene1-footer">
+        <button id="skip-road-btn" class="ghost-pill-btn" type="button">Skip Intro →</button>
+      </div>
+    </section>
+
+    <!-- SCENE 2: Fireworks Welcome Screen -->
+    <section id="scene-2" class="scene" aria-label="Welcome 2027">
+      <div class="center-stack">
+        <div class="welcome-badge">
+          <span aria-hidden="true">✨</span>
+          <span>WELCOME 2027</span>
+        </div>
+
+        <h1 class="hero-script">Happy New Year</h1>
+        <div class="hero-year">2027</div>
+        <div class="hero-name">Tiwari ji</div>
+
+        <p class="welcome-copy">
+          Thank you for the good times and great memories of 2026, my friend. Here’s to brighter mornings, calm strength, and every milestone waiting for you in 2027.
+        </p>
+
+        <button id="to-memories-btn" class="primary-glow-btn" type="button">
+          <span>Continue</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <p class="tap-hint">Tap anywhere in the sky to launch fireworks ✨</p>
+      </div>
+    </section>
+
+    <!-- SCENE 3: Polaroid Photo Gallery -->
+    <section id="scene-3" class="scene" aria-label="Golden Memories Photo Gallery">
+      <div class="gallery-stack">
+        <div class="section-heading">
+          <h2 class="script-title">Golden Memories</h2>
+          <p class="sub-script">Snapshots of calm, adventures & good vibes, Tiwari ji ✨</p>
+        </div>
+
+        <div class="polaroid-stage">
+          <button id="prev-photo-btn" class="nav-circle-btn" type="button" aria-label="Previous memory">‹</button>
+
+          <figure id="polaroid-card" class="polaroid-frame">
+            <div id="polaroid-viewport" class="polaroid-viewport">
+              <img id="polaroid-img" src="s1.jpeg" alt="Tiwari ji standing by snowy mountain peaks" />
+              <div class="polaroid-gloss" aria-hidden="true"></div>
+            </div>
+            <figcaption class="polaroid-caption-row">
+              <span id="polaroid-caption" class="polaroid-caption">Mountain trails & loyal company</span>
+              <span id="polaroid-counter" class="polaroid-counter">1 / 7</span>
+            </figcaption>
+          </figure>
+
+          <button id="next-photo-btn" class="nav-circle-btn" type="button" aria-label="Next memory">›</button>
+        </div>
+
+        <div id="gallery-dots" class="gallery-dots" role="tablist" aria-label="Select photo"></div>
+
+        <button id="to-letter-btn" class="primary-glow-btn" type="button">
+          <span>A Letter for You</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCENE 4: Sealed Envelope & Friendship Message -->
+    <section id="scene-4" class="scene" aria-label="A Letter for You">
+      <!-- Sub-view A: Sealed Envelope -->
+      <div id="envelope-view" class="letter-subview active">
+        <div class="section-heading">
+          <h2 class="script-title">A Letter for You</h2>
+          <p class="sub-script">Tap the golden seal to open your letter ✨</p>
+        </div>
+
+        <div id="envelope-wrapper" class="envelope-wrapper">
+          <div class="envelope-aura" aria-hidden="true"></div>
+          <div class="envelope-box">
+            <div class="envelope-back"></div>
+            <div class="envelope-letter-peek">
+              <div class="peek-lines">
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+            <div class="envelope-front"></div>
+            <div class="envelope-flap"></div>
+
+            <button id="seal-btn" class="wax-seal-btn" type="button" aria-label="Open sealed letter">
+              <svg viewBox="0 0 64 64" class="seal-svg" aria-hidden="true">
+                <!-- Radiant Star Emblem (pure celebration, non-romantic) -->
+                <path d="M32 6 L37 25 L56 32 L37 39 L32 58 L27 39 L8 32 L27 25 Z" fill="#fffbeb" />
+                <circle cx="32" cy="32" r="6.5" fill="#fbbf24" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-view B: Opened Letter Card -->
+      <div id="letter-view" class="letter-subview">
+        <div class="section-heading compact">
+          <h2 class="script-title">A Letter for You</h2>
+          <p class="sub-script">Words straight from a true friend ✨</p>
+        </div>
+
+        <article class="letter-paper">
+          <!-- Decorative Kanhaji-inspired Peacock Feather / Star Crest -->
+          <svg class="letter-ornament" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M18 52 C24 38, 34 24, 48 12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" />
+            <ellipse cx="42" cy="20" rx="10" ry="14" transform="rotate(35 42 20)" fill="none" stroke="currentColor" stroke-width="1.3" />
+            <ellipse cx="42" cy="20" rx="5.5" ry="8" transform="rotate(35 42 20)" fill="currentColor" opacity="0.22" />
+            <circle cx="42" cy="19" r="2.6" fill="currentColor" opacity="0.55" />
+          </svg>
+
+          <h3 class="letter-salutation">Happy New Year, dear friend!</h3>
+
+          <p class="letter-body">
+            May Kanhaji bless you with all the happiness you deserve in 2027. I hope you always stay happy and that all your problems fade away. May Kanhaji fulfill your wishes and bless you with a wonderful year ahead. May our friendship grow stronger and more trusting this year.
+          </p>
+
+          <p class="letter-closing">Once again, my friend, Happy New Year 2027!</p>
+
+          <div class="letter-signature">— Your Friend ✨</div>
+        </article>
+
+        <button id="to-finale-btn" class="primary-glow-btn" type="button">
+          <span>One Last Surprise</span>
+          <span aria-hidden="true">✨</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCENE 5: Stardust Particle Constellation Finale -->
+    <section id="scene-5" class="scene" aria-label="2027 Stardust Finale">
+      <div class="finale-spacer" aria-hidden="true"></div>
+      <div class="finale-overlay">
+        <h2 class="finale-blessing">May Kanhaji bless you always, Tiwari ji!</h2>
+        <p class="finale-sub">Wishing you peace, joy & lasting friendship throughout 2027 ✨</p>
+
+        <div class="finale-actions">
+          <button id="fireworks-btn" class="primary-glow-btn" type="button">
+            <span>Fireworks</span>
+            <span aria-hidden="true">🎆</span>
+          </button>
+          <button id="replay-btn" class="ghost-pill-btn" type="button">Replay Journey ↺</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Portal Flash Overlay for smooth Scene 1 -> Scene 2 entry -->
+  <div id="portal-flash" class="portal-flash" aria-hidden="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
